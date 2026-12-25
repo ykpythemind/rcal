@@ -44,3 +44,39 @@ ngrokを用いてwebhookをローカルのサーバに到達できるように�
 - GOOGLE_CLIENT_SECRET
 - HOST
 - RAILS_MASTER_KEY (for production deploy)
+
+## Backup
+
+`production.sqlite3` をLitestreamでS3 (`ykpythemind-backups/rcal/production`) に複製している。暗号化カラムの復号には `RAILS_MASTER_KEY` が必要なので、VPSの外にも保管しておく。
+
+### 初回セットアップ
+
+```bash
+aws login --profile admin
+export AWS_PROFILE=admin
+
+B=ykpythemind-backups
+aws s3api create-bucket --bucket $B --region ap-northeast-1 --create-bucket-configuration LocationConstraint=ap-northeast-1
+aws s3api put-bucket-versioning --bucket $B --versioning-configuration Status=Enabled
+aws s3api put-bucket-lifecycle-configuration --bucket $B --lifecycle-configuration '{"Rules":[{"ID":"expire-noncurrent","Status":"Enabled","Filter":{},"NoncurrentVersionExpiration":{"NoncurrentDays":30},"Expiration":{"ExpiredObjectDeleteMarker":true}}]}'
+
+aws iam create-user --user-name rcal-litestream
+aws iam put-user-policy --user-name rcal-litestream --policy-name rcal-litestream --policy-document file://config/litestream-iam-policy.json
+aws iam create-access-key --user-name rcal-litestream --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text | {
+  read -r id secret
+  aws configure set aws_access_key_id "$id" --profile rcal-litestream
+  aws configure set aws_secret_access_key "$secret" --profile rcal-litestream
+}
+
+bin/kamal accessory boot litestream
+```
+
+### 復元
+
+アクセスキーはVPSのIPからしか使えないので、手元では自分のAWS権限を使う。
+
+```bash
+export AWS_PROFILE=admin
+litestream restore -o restored.sqlite3 's3://ykpythemind-backups/rcal/production?region=ap-northeast-1'
+sqlite3 restored.sqlite3 'PRAGMA integrity_check'
+```

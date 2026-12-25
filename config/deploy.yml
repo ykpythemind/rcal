@@ -4,7 +4,7 @@ image: rcal
 
 servers:
   web:
-    - 198.13.33.193
+    - 100.74.229.95 # Tailscale。公開IPの22番は閉じている
 
 proxy:
   ssl: true
@@ -48,6 +48,26 @@ aliases:
 # Recommended to change this to a mounted volume path that is backed up off server.
 volumes:
   - "rcal_storage:/rails/storage"
+
+accessories:
+  litestream:
+    image: litestream/litestream:0.5.21
+    host: 100.74.229.95
+    cmd: replicate
+    env:
+      secret:
+        - AWS_ACCESS_KEY_ID
+        - AWS_SECRET_ACCESS_KEY
+    files:
+      - local: config/litestream.yml
+        remote: /etc/litestream.yml
+        mode: "0644"
+        options: ro
+    volumes:
+      - "rcal_storage:/rails/storage"
+    options:
+      # rootだと-wal/-shmの所有者がrootになり、アプリが書き込めなくなりうる
+      user: "1000:1000"
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old
