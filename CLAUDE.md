@@ -20,7 +20,7 @@ bin/ci                     # CI全体 (rubocop + brakeman + importmap audit + te
 
 ## Architecture
 
-Rails 8.1 / Ruby 3.4.1 / SQLite / Kamal deploy
+Rails 8.1 / Ruby 3.4.13 / SQLite / Kamal deploy
 
 ### Core Domain Flow
 
