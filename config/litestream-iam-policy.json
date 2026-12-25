@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetBucketLocation",
+      "Resource": "arn:aws:s3:::ykpythemind-backups",
+      "Condition": { "IpAddress": { "aws:SourceIp": "198.13.33.193/32" } }
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::ykpythemind-backups",
+      "Condition": {
+        "IpAddress": { "aws:SourceIp": "198.13.33.193/32" },
+        "StringLike": { "s3:prefix": "rcal/*" }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::ykpythemind-backups/rcal/*",
+      "Condition": { "IpAddress": { "aws:SourceIp": "198.13.33.193/32" } }
+    }
+  ]
+}

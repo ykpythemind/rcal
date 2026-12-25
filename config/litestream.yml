@@ -1,0 +1,12 @@
+snapshot:
+  interval: 24h
+  retention: 720h
+
+# cache / queue / cable は失っても再生成できるので対象外
+dbs:
+  - path: /rails/storage/production.sqlite3
+    replica:
+      type: s3
+      bucket: ykpythemind-backups
+      path: rcal/production
+      region: ap-northeast-1
